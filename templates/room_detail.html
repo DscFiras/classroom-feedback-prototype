@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room {{ room.id }}</title>
+
+  <style>
+    body{ font-family: Arial, sans-serif; background:#f5f6f8; margin:0; padding:0; }
+    .topbar{ background:#111827; color:#fff; padding:16px 0; }
+    .container{ max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+    h2{ margin:0; font-size:20px; }
+    .card{
+      background:#fff; margin-top:16px; border:1px solid #e5e7eb; border-radius:12px;
+      padding:16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .kv{ display:grid; grid-template-columns: 160px 1fr; gap:10px; margin-top:10px; }
+    .k{ color:#6b7280; font-weight:700; }
+    .v{ color:#111827; }
+
+    .badge{ display:inline-block; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .available{ background:#dcfce7; color:#166534; }
+    .occupied{ background:#fee2e2; color:#991b1b; }
+
+    .btn{
+      display:inline-block; padding:8px 12px; border-radius:10px; background:#111827;
+      color:#fff; text-decoration:none; font-size:13px; font-weight:600;
+    }
+    .btn:hover{ opacity:0.9; }
+
+    select, textarea{
+      width:100%; padding:10px; border:1px solid #e5e7eb; border-radius:10px; font-size:14px;
+      outline:none;
+    }
+    textarea{ resize: vertical; }
+
+    .error{
+      background:#fee2e2; color:#991b1b; border:1px solid #fecaca;
+      padding:10px; border-radius:10px; margin-bottom:12px; font-weight:700;
+    }
+
+    .comment{
+      border:1px solid #e5e7eb; border-radius:12px; padding:12px; margin-top:10px;
+      background:#fafafa;
+    }
+    .meta{ color:#6b7280; font-size:12px; margin-top:6px; }
+    .issue{ font-weight:800; color:#111827; }
+  </style>
+
+  <script>
+    function toggleDetails() {
+      const issue = document.getElementById("issueSelect").value;
+      const detailsBox = document.getElementById("detailsBox");
+      const details = document.getElementById("detailsField");
+      if (issue === "Other") {
+        detailsBox.style.display = "block";
+        details.placeholder = "Describe the issue (required for Other)...";
+      } else {
+        detailsBox.style.display = "block"; // نخليه يظهر دائمًا عشان تقدر تضيف تفاصيل حتى لو مو Other
+        details.placeholder = "Optional details (e.g., location, time, extra notes)...";
+      }
+    }
+    window.addEventListener("DOMContentLoaded", toggleDetails);
+  </script>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="container">
+      <h2>Room Details & Feedback</h2>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3 style="margin-top:0;">Room {{ room.id }}</h3>
+
+      <div class="kv">
+        <div class="k">Building</div>
+        <div class="v">{{ room.building }}</div>
+
+        <div class="k">Floor</div>
+        <div class="v">{{ room.floor }}</div>
+
+        <div class="k">Type</div>
+        <div class="v">{{ room.type }}</div>
+
+        <div class="k">Status</div>
+        <div class="v">
+          {% if room.status == "Available" %}
+            <span class="badge available">Available</span>
+          {% else %}
+            <span class="badge occupied">Occupied</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <a class="btn" href="/">← Back to Classrooms</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Submit a Comment</h3>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST">
+        <label style="font-weight:700;">Issue Type</label>
+        <select id="issueSelect" name="issue" onchange="toggleDetails()">
+          {% for t in issue_types %}
+            <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+
+        <div id="detailsBox" style="margin-top:12px;">
+          <label style="font-weight:700;">Details</label>
+          <textarea id="detailsField" name="details" rows="4"></textarea>
+          <div class="meta">If you choose <b>Other</b>, details are required.</div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button class="btn" type="submit">Submit</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Comments</h3>
+
+      {% if comments and comments|length > 0 %}
+        {% for c in comments %}
+          <div class="comment">
+            <div class="issue">{{ c.issue }}</div>
+            {% if c.details %}
+              <div style="margin-top:6px;">{{ c.details }}</div>
+            {% endif %}
+            <div class="meta">{{ c.time }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>No comments yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

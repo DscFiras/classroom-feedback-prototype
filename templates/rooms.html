@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classrooms</title>
+
+  <style>
+    body{ font-family: Arial, sans-serif; background:#f5f6f8; margin:0; padding:0; }
+    .topbar{ background:#111827; color:#fff; padding:16px 0; }
+    .container{ max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+    h2{ margin:0; font-size:20px; }
+    .card{
+      background:#fff; margin-top:16px; border:1px solid #e5e7eb; border-radius:12px;
+      padding:16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    table{ width:100%; border-collapse: collapse; margin-top:12px; }
+    th, td{ border-bottom: 1px solid #e5e7eb; padding:12px 10px; text-align:left; vertical-align: middle; }
+    th{ background:#f9fafb; font-weight:600; color:#111827; }
+    .badge{ display:inline-block; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .available{ background:#dcfce7; color:#166534; }
+    .occupied{ background:#fee2e2; color:#991b1b; }
+    .note{ margin-top:10px; color:#6b7280; font-size:13px; }
+
+    .btn{
+      display:inline-block; padding:8px 12px; border-radius:10px; background:#111827;
+      color:#fff; text-decoration:none; font-size:13px; font-weight:600;
+    }
+    .btn:hover{ opacity:0.9; }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="container">
+      <h2>Classroom Availability & Feedback (Prototype)</h2>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <p>This page shows mock classroom data for demonstration.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Building</th>
+            <th>Floor</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for room in rooms %}
+          <tr>
+            <td>{{ room.id }}</td>
+            <td>{{ room.building }}</td>
+            <td>{{ room.floor }}</td>
+            <td>{{ room.type }}</td>
+            <td>
+              {% if room.status == "Available" %}
+                <span class="badge available">Available</span>
+              {% else %}
+                <span class="badge occupied">Occupied</span>
+              {% endif %}
+            </td>
+            <td>
+              <a class="btn" href="/room/{{ room.id }}">View Details</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="note">
+        Displayed data is mock data for demonstration purposes.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
